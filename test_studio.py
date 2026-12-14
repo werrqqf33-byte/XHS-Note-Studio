@@ -2,8 +2,10 @@
 
 import http.client
 import json
+import struct
 import threading
 import unittest
+from pathlib import Path
 
 from studio import Studio
 
@@ -73,6 +75,103 @@ class LocalStudioTests(unittest.TestCase):
         facts = "\n".join(str(i) for i in range(1400))
         self.assertEqual(self.send("/draft", {"topic": "编号", "angle": "guide",
                                                "facts": facts})[0], 400)
+
+    def browser_page(self):
+        """Optional browser checks. Never install or download anything during tests."""
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            self.skipTest("Playwright is optional")
+        driver = sync_playwright().start()
+        self.addCleanup(driver.stop)
+        if not Path(driver.chromium.executable_path).is_file():
+            self.skipTest("Playwright Chromium is optional")
+        browser = driver.chromium.launch()
+        self.addCleanup(browser.close)
+        page = browser.new_page()
+        page.set_default_timeout(5000)
+        page.goto(self.server.origin)
+        page.on("dialog", lambda dialog: dialog.accept())
+        return page
+
+    def test_demo_cover_and_restore(self):
+        page = self.browser_page()
+        page.fill("#topic", "手绘纸伞")
+        page.fill("#title", "留在个人工作区")
+        requests = []
+        page.on("request", lambda req: requests.append(req.url))
+        page.click("#demo")
+        page.wait_for_selector("#titles button")
+        self.assertEqual(page.locator("#titles button").count(), 5)
+        self.assertIn("线夹", page.input_value("#body"))
+        page.locator("#titles button").nth(1).click()
+        page.click("#to-cover")
+        self.assertEqual(page.input_value("#headline"), page.input_value("#title"))
+        self.assertTrue(page.is_visible("#illustration"))
+        page.select_option("#theme", "night")
+        page.select_option("#layout", "bottom")
+        with page.expect_download() as pending:
+            page.click("#download")
+        png = pending.value.path().read_bytes()
+        self.assertEqual(png[:8], b"\x89PNG\r\n\x1a\n")
+        self.assertEqual(struct.unpack(">II", png[16:24]), (900, 1200))
+        self.assertEqual([url for url in requests if url.startswith("http")],
+                         [self.server.origin + "/draft"])
+        page.click("#demo")
+        self.assertEqual(page.input_value("#topic"), "手绘纸伞")
+        self.assertEqual(page.input_value("#title"), "留在个人工作区")
+        self.assertEqual(page.input_value("#theme"), "dawn")
+
+    def test_cover_title_and_older_backup(self):
+        page = self.browser_page()
+        page.fill("#title", "第一篇")
+        page.click("#to-cover")
+        page.fill("#headline", "自定义标题")
+        page.click("#cover-back")
+        page.fill("#title", "更新标题")
+        self.assertEqual(page.input_value("#headline"), "自定义标题")
+        page.click("#to-cover")
+        page.click("#use-title")
+        self.assertEqual(page.input_value("#headline"), "更新标题")
+        page.fill("#caption", "长" * 600)
+        self.assertIn("截短", page.inner_text("#detail"))
+        with page.expect_download() as pending:
+            page.click("#save")
+        data = json.loads(pending.value.path().read_bytes())
+        del data["fields"]["theme"]
+        page.select_option("#theme", "pine")
+        page.set_input_files("#restore", {
+            "name": "sample.json", "mimeType": "application/json",
+            "buffer": json.dumps(data).encode(),
+        })
+        page.wait_for_selector("#write")
+        self.assertEqual(page.input_value("#theme"), "dawn")
+        self.assertEqual(page.input_value("#headline"), "更新标题")
+
+    def test_static_preview_without_server_requests(self):
+        page = self.browser_page()
+        requests = []
+        page.on("request", lambda req: requests.append(req.url))
+        page.goto(Path(__file__).resolve().with_name("index.html").as_uri())
+        self.assertTrue(page.is_visible("#offline"))
+        for action in ("#draft", "#review", "#photo", "#stats"):
+            self.assertTrue(page.is_disabled(action))
+        page.click("#demo")
+        inputs = {
+            name: page.input_value("#" + selector)
+            for name, selector in [
+                ("title", "source-title"), ("body", "source-body"),
+                ("topic", "topic"), ("facts", "facts"),
+            ]
+        }
+        draft = json.loads(self.send("/draft", inputs)[1])
+        self.assertEqual(page.input_value("#body"), draft["body"])
+        self.assertEqual(page.locator("#titles button").all_text_contents(), draft["titles"])
+        page.fill("#title", "静态样稿")
+        page.click("#to-cover")
+        self.assertEqual(page.input_value("#headline"), "静态样稿")
+        self.assertTrue(page.is_visible("#illustration"))
+        self.assertEqual([url for url in requests if url.startswith("http")], [])
 
 
 if __name__ == "__main__":

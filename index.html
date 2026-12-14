@@ -1,8 +1,11 @@
 <!doctype html>
 <html lang="zh-CN">
   <head>
+    <meta name="description" content="用虚构样稿体验小红书笔记工坊，切换标题和插画配色，导出竖版 PNG。" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'" />
     <meta name="studio" content="__LOCAL_NONCE__" />
     <title>小红书笔记工坊 · XHS Note Studio</title>
     <link rel="icon" href="data:," />
@@ -10,6 +13,12 @@
     <script defer src="studio.js"></script>
   </head>
   <body>
+<aside id="demo-strip" hidden>
+  <span id="demo-info">在线演示 · 请只用虚构资料，刷新后重置</span>
+  <span><a id="demo-zip" href="https://github.com/werrqqf33-byte/XHS-Note-Studio/archive/refs/heads/main.zip" rel="noreferrer">下载离线版</a>
+  <a href="https://github.com/werrqqf33-byte/XHS-Note-Studio" target="_blank" rel="noreferrer">GitHub</a>
+  <a id="demo-issues" href="https://github.com/werrqqf33-byte/XHS-Note-Studio/issues" target="_blank" rel="noreferrer">反馈</a></span>
+</aside>
     <header class="bar">
       <div class="wrap top">
         <div class="brand">
@@ -43,57 +52,60 @@
     </header>
     <main class="wrap">
       <p id="offline" class="hint" hidden>
-        先用 Python 运行 studio.py，然后从启动窗口的本机地址打开。Windows
-        用户可以双击 start.cmd。
+        <strong>静态预览</strong> · 可体验预置样稿、编辑文字和导出插画封面。
+        要用自己的素材生成初稿、分析或排版照片，请双击 start.cmd（Windows）或运行
+        python -B studio.py。切换前请导出工作区。
       </p>
       <div class="heading">
         <div>
-          <span class="eyebrow">XHS NOTE STUDIO</span>
           <h1 id="page-title">笔记创作</h1>
+          <p id="guide">写下主题和要点，生成可编辑的初稿，再为笔记做一张封面。</p>
         </div>
         <div class="row">
           <span class="badge">本机处理 · 关闭前请导出</span
-          ><button id="demo">体验虚构示例</button>
+          ><button id="demo" class="primary">体验虚构示例</button>
         </div>
       </div>
       <p id="notice" role="status" hidden></p>
       <section id="write" class="grid">
         <article>
           <header>
-            <h2>参考与选题</h2>
-            <button id="pick" class="link">选择素材</button>
+            <h2><span class="step">01</span>准备素材</h2>
+            <button id="pick" class="link">从素材库选择</button>
           </header>
-          <label for="source-title">参考标题 <small>选填</small></label>
-          <input
-            id="source-title"
-            maxlength="300"
-            placeholder="添加一篇自己有权使用的笔记"
-          />
-          <label for="source-body">参考正文</label>
-          <textarea
-            id="source-body"
-            maxlength="12000"
-            rows="5"
-            placeholder="粘贴正文，拆解段落结构。也可以直接从新主题起草。"
-          ></textarea>
-          <div class="row end">
-            <button class="link" id="clear-source">清空参考</button
-            ><button class="link" id="add">＋ 收入素材库</button>
-          </div>
-          <hr />
           <label for="topic">新主题</label>
           <input
             id="topic"
             maxlength="120"
-            placeholder="例如，桌面太小怎么整理充电线"
+            placeholder="例如，桌面理线"
           />
           <label for="facts">自己的事实与细节 <small>每行一点</small></label>
           <textarea
             id="facts"
             maxlength="6000"
-            rows="5"
-            placeholder="写下亲自核实过的步骤、观察、数字和局限。"
+            rows="4"
+            placeholder="写下亲自核实过的步骤、观察、数字或局限。"
           ></textarea>
+          <details id="reference">
+            <summary>借鉴参考笔记的结构 <small>选填</small></summary>
+            <label for="source-title">参考标题</label>
+            <input
+              id="source-title"
+              maxlength="300"
+              placeholder="添加一篇自己有权使用的笔记"
+            />
+            <label for="source-body">参考正文</label>
+            <textarea
+              id="source-body"
+              maxlength="12000"
+              rows="4"
+              placeholder="粘贴正文，拆解段落结构。也可以直接从新主题起草。"
+            ></textarea>
+            <div class="row end">
+              <button class="link" id="clear-source">清空参考</button>
+              <button class="link" id="add">＋ 收入素材库</button>
+            </div>
+          </details>
           <div class="row fill">
             <select id="angle" aria-label="写作角度">
               <option value="auto">跟随参考结构</option>
@@ -102,12 +114,12 @@
               <option value="compare">差异对比</option></select
             ><button id="draft" class="primary">生成初稿</button>
           </div>
-          <p class="help">用本地规则组织要点。生成初稿会替换右侧标题和正文。</p>
+          <p class="help">按本地规则组织要点。重新生成前可先将原稿存入清单。</p>
         </article>
         <div class="stack">
           <article>
             <header>
-              <h2>我的笔记</h2>
+              <h2><span class="step">02</span>我的笔记</h2>
               <div class="row">
                 <button id="copy" class="link">复制全文</button
                 ><button id="txt" class="link">导出 TXT</button>
@@ -119,18 +131,18 @@
               maxlength="300"
               placeholder="选择候选标题，或直接写下你的标题"
             />
-            <div id="titles" class="chips"></div>
+            <div id="titles" class="chips" aria-label="备选标题"></div>
             <label for="body">正文 <small id="length">0 字</small></label>
             <textarea
               id="body"
-              rows="12"
+              rows="9"
               maxlength="12000"
               placeholder="在这里编辑初稿，补充自己的观点和体验。"
             ></textarea>
             <div class="row end">
               <button id="review">检查相似度</button
-              ><button id="to-cover">设计封面</button
-              ><button id="to-queue" class="dark">存入清单</button>
+              ><button id="to-queue">存入清单</button
+              ><button id="to-cover" class="dark">设计封面 →</button>
             </div>
             <div id="checks" hidden></div>
           </article>
@@ -183,7 +195,7 @@
       <section id="cover" hidden class="grid">
         <article>
           <header>
-            <h2>制作图文卡片</h2>
+            <h2><span class="step">03</span>制作图文卡片</h2>
             <button id="use-title" class="link">带入笔记标题</button>
           </header>
           <label for="headline">封面标题</label
@@ -199,13 +211,25 @@
             maxlength="600"
             placeholder="补充一句关键信息"
           ></textarea>
-          <label for="layout">版式</label
-          ><select id="layout">
-            <option value="auto">自动构图</option>
-            <option value="top">顶部标题</option>
-            <option value="bottom">底部标题</option>
-            <option value="minimal">极简版式</option>
-          </select>
+          <div class="row cover-controls">
+            <div>
+              <label for="layout">版式</label>
+              <select id="layout">
+                <option value="auto">自动构图</option>
+                <option value="top">顶部标题</option>
+                <option value="bottom">底部标题</option>
+                <option value="minimal">极简版式</option>
+              </select>
+            </div>
+            <div id="theme-options">
+              <label for="theme">插画配色</label>
+              <select id="theme">
+                <option value="dawn">杏色晨光</option>
+                <option value="pine">松林薄雾</option>
+                <option value="night">月下湖蓝</option>
+              </select>
+            </div>
+          </div>
           <label for="photo"
             >自有图片 <small>可选 · JPG / PNG / WebP · 8 MB 以内</small></label
           >
@@ -214,22 +238,21 @@
             id="photo"
             accept="image/jpeg,image/png,image/webp"
           />
-          <p class="help">
-            图片仅在本机处理，不写入工作区备份。无图可生成文字封面。此功能需要
-            Pillow。
-          </p>
+          <p class="help">内置插画在浏览器中实时排版。自选照片需启动 Python 并安装 Pillow，照片和封面不会写入工作区备份。</p>
           <div class="row end">
-            <button id="forget-photo">移除图片</button
-            ><button id="render" class="primary">生成封面</button>
+            <button id="cover-back" class="link">← 返回创作</button>
+            <button id="forget-photo" hidden>移除图片</button>
+            <button id="render" class="primary" hidden>生成照片封面</button>
           </div>
         </article>
         <article>
           <header>
             <h2>封面预览</h2>
-            <button id="download" disabled>下载 PNG</button>
+            <button id="download" class="primary" disabled>下载 PNG</button>
           </header>
           <div class="poster">
-            <p id="poster-empty">3 ∶ 4　·　900 × 1200</p>
+            <p id="poster-empty">输入标题，预览封面</p>
+            <canvas id="illustration" width="900" height="1200" aria-label="插画封面预览" hidden></canvas>
             <img id="poster" alt="本地渲染的封面预览" hidden />
           </div>
           <p id="detail" class="help"></p>

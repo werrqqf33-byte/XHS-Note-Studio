@@ -33,7 +33,7 @@ def render(data):
     try:
         from visuals import card
     except ImportError:
-        raise ValueError("配图功能需要 Pillow，请按 README 的说明安装后重新启动。") from None
+        raise ValueError("自选照片需要 Pillow。可移除照片改用内置插画，或按 README 安装后重新启动。") from None
     encoded = field(data, "photo", LIMIT)
     try:
         photo = base64.b64decode(encoded, validate=True) if encoded else None

@@ -1,2 +1,2 @@
-# Optional for the local PNG cover renderer. Writing and analysis use the standard library.
+# Optional for custom photo covers. Built-in illustrations need only a browser.
 Pillow>=11.3
