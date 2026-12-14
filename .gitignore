@@ -1,0 +1,18 @@
+# Keep local workspaces, photos, credentials and build products out of commits.
+*
+!/.gitignore
+!/LICENSE
+!/README.md
+!/requirements.txt
+!/start.cmd
+!/studio.py
+!/studio.js
+!/studio.css
+!/index.html
+!/analysis.py
+!/writing.py
+!/visuals.py
+!/test_analysis.py
+!/test_studio.py
+!/test_writing.py
+!/test_visuals.py

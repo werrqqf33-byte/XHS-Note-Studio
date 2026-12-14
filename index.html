@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="studio" content="__LOCAL_NONCE__" />
+    <title>小红书笔记工坊 · XHS Note Studio</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="studio.css" />
+    <script defer src="studio.js"></script>
+  </head>
+  <body>
+    <header class="bar">
+      <div class="wrap top">
+        <div class="brand">
+          <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+            <rect width="40" height="40" rx="12" fill="#e34240" />
+            <path
+              d="M13 10h14v20H13M10 15h6m-6 5h6m-6 5h6m4-9h4m-4 5h3"
+              stroke="#fff"
+              stroke-width="2.1"
+              fill="none"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            /></svg
+          >笔记工坊
+        </div>
+        <nav aria-label="工作区">
+          <button data-page="write" aria-current="page">笔记创作</button>
+          <button data-page="library">素材分析</button>
+          <button data-page="cover">封面排版</button>
+          <button data-page="queue">发布清单</button>
+        </nav>
+        <div class="row compact">
+          <button id="load">导入</button
+          ><input id="restore" type="file" accept=".json" hidden /><button
+            id="save"
+          >
+            导出工作区
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <p id="offline" class="hint" hidden>
+        先用 Python 运行 studio.py，然后从启动窗口的本机地址打开。Windows
+        用户可以双击 start.cmd。
+      </p>
+      <div class="heading">
+        <div>
+          <span class="eyebrow">XHS NOTE STUDIO</span>
+          <h1 id="page-title">笔记创作</h1>
+        </div>
+        <div class="row">
+          <span class="badge">本机处理 · 关闭前请导出</span
+          ><button id="demo">体验虚构示例</button>
+        </div>
+      </div>
+      <p id="notice" role="status" hidden></p>
+      <section id="write" class="grid">
+        <article>
+          <header>
+            <h2>参考与选题</h2>
+            <button id="pick" class="link">选择素材</button>
+          </header>
+          <label for="source-title">参考标题 <small>选填</small></label>
+          <input
+            id="source-title"
+            maxlength="300"
+            placeholder="添加一篇自己有权使用的笔记"
+          />
+          <label for="source-body">参考正文</label>
+          <textarea
+            id="source-body"
+            maxlength="12000"
+            rows="5"
+            placeholder="粘贴正文，拆解段落结构。也可以直接从新主题起草。"
+          ></textarea>
+          <div class="row end">
+            <button class="link" id="clear-source">清空参考</button
+            ><button class="link" id="add">＋ 收入素材库</button>
+          </div>
+          <hr />
+          <label for="topic">新主题</label>
+          <input
+            id="topic"
+            maxlength="120"
+            placeholder="例如，桌面太小怎么整理充电线"
+          />
+          <label for="facts">自己的事实与细节 <small>每行一点</small></label>
+          <textarea
+            id="facts"
+            maxlength="6000"
+            rows="5"
+            placeholder="写下亲自核实过的步骤、观察、数字和局限。"
+          ></textarea>
+          <div class="row fill">
+            <select id="angle" aria-label="写作角度">
+              <option value="auto">跟随参考结构</option>
+              <option value="guide">步骤指南</option>
+              <option value="story">经历分享</option>
+              <option value="compare">差异对比</option></select
+            ><button id="draft" class="primary">生成初稿</button>
+          </div>
+          <p class="help">用本地规则组织要点。生成初稿会替换右侧标题和正文。</p>
+        </article>
+        <div class="stack">
+          <article>
+            <header>
+              <h2>我的笔记</h2>
+              <div class="row">
+                <button id="copy" class="link">复制全文</button
+                ><button id="txt" class="link">导出 TXT</button>
+              </div>
+            </header>
+            <label for="title">标题</label>
+            <input
+              id="title"
+              maxlength="300"
+              placeholder="选择候选标题，或直接写下你的标题"
+            />
+            <div id="titles" class="chips"></div>
+            <label for="body">正文 <small id="length">0 字</small></label>
+            <textarea
+              id="body"
+              rows="12"
+              maxlength="12000"
+              placeholder="在这里编辑初稿，补充自己的观点和体验。"
+            ></textarea>
+            <div class="row end">
+              <button id="review">检查相似度</button
+              ><button id="to-cover">设计封面</button
+              ><button id="to-queue" class="dark">存入清单</button>
+            </div>
+            <div id="checks" hidden></div>
+          </article>
+          <article>
+            <header>
+              <h2>结构与写作提示</h2>
+              <button class="link" id="copy-prompt">复制提示词</button>
+            </header>
+            <div id="outline" class="help">
+              生成初稿后，在这里查看参考结构和写作提醒。
+            </div>
+            <details>
+              <summary>编辑提示词</summary>
+              <textarea
+                id="prompt"
+                rows="7"
+                aria-label="写作提示词"
+                maxlength="16000"
+                placeholder="生成初稿后可编辑。"
+              ></textarea>
+              <p class="help">
+                程序不会调用外部模型。如需在其他工具中使用，请先核对可分享的内容。
+              </p>
+            </details>
+          </article>
+        </div>
+      </section>
+      <section id="library" hidden class="stack">
+        <article>
+          <header>
+            <h2>参考笔记库</h2>
+            <button id="library-back">返回创作</button>
+          </header>
+          <p class="help">
+            在创作页录入参考，再点「收入素材库」。以下数字可手动补充，留空表示未知，0
+            表示确认为零。选用素材只会替换参考区。
+          </p>
+          <div id="notes"></div>
+        </article>
+        <article>
+          <header>
+            <h2>互动表现</h2>
+            <button class="primary" id="stats">分析素材</button>
+          </header>
+          <div id="report" class="help">
+            添加素材后即可计算表现、篇幅和高频词。
+          </div>
+        </article>
+      </section>
+      <section id="cover" hidden class="grid">
+        <article>
+          <header>
+            <h2>制作图文卡片</h2>
+            <button id="use-title" class="link">带入笔记标题</button>
+          </header>
+          <label for="headline">封面标题</label
+          ><input
+            id="headline"
+            maxlength="300"
+            placeholder="写一句能概括主题的话"
+          />
+          <label for="caption">副标题</label
+          ><textarea
+            id="caption"
+            rows="4"
+            maxlength="600"
+            placeholder="补充一句关键信息"
+          ></textarea>
+          <label for="layout">版式</label
+          ><select id="layout">
+            <option value="auto">自动构图</option>
+            <option value="top">顶部标题</option>
+            <option value="bottom">底部标题</option>
+            <option value="minimal">极简版式</option>
+          </select>
+          <label for="photo"
+            >自有图片 <small>可选 · JPG / PNG / WebP · 8 MB 以内</small></label
+          >
+          <input
+            type="file"
+            id="photo"
+            accept="image/jpeg,image/png,image/webp"
+          />
+          <p class="help">
+            图片仅在本机处理，不写入工作区备份。无图可生成文字封面。此功能需要
+            Pillow。
+          </p>
+          <div class="row end">
+            <button id="forget-photo">移除图片</button
+            ><button id="render" class="primary">生成封面</button>
+          </div>
+        </article>
+        <article>
+          <header>
+            <h2>封面预览</h2>
+            <button id="download" disabled>下载 PNG</button>
+          </header>
+          <div class="poster">
+            <p id="poster-empty">3 ∶ 4　·　900 × 1200</p>
+            <img id="poster" alt="本地渲染的封面预览" hidden />
+          </div>
+          <p id="detail" class="help"></p>
+        </article>
+      </section>
+      <section id="queue" hidden>
+        <article>
+          <header>
+            <h2>待发布与已完成</h2>
+            <button id="queue-back">继续写作</button>
+          </header>
+          <p class="help">
+            这里保存每次加入时的文字快照。时间按本机时区填写，只作提醒，不会自动发帖。封面需单独下载。
+          </p>
+          <div id="tasks"></div>
+        </article>
+      </section>
+      <footer>
+        独立开源项目，与小红书官方无关联。工作区仅在当前页面保留，导出的 JSON 和
+        TXT 未加密，请妥善保管。
+      </footer>
+    </main>
+  </body>
+</html>

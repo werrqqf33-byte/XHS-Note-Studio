@@ -1,0 +1,2 @@
+# Optional for the local PNG cover renderer. Writing and analysis use the standard library.
+Pillow>=11.3
